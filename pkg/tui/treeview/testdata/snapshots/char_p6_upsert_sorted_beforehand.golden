@@ -1,12 +1,12 @@
 == sort by health set on an empty view ==
 size=100x30 selIdx=0 SelectedUID=""
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=health/asc
 roots=[]
 
 == tree upserted under sort by health ==
 size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=health/asc
 row 0: demo::__app_root__ expanded=true
 row 1:   demo::job expanded=true
@@ -59,7 +59,7 @@ node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="v1" ns
 
 == tree upserted again under sort by name desc ==
 size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=name/desc
 row 0: demo::__app_root__ expanded=true
 row 1:   demo::svc expanded=true

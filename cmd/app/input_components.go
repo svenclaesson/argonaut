@@ -456,9 +456,25 @@ func (m *Model) closeSearchKeyInput() bool {
 func (m *Model) escapeSearchKey() (tea.Model, tea.Cmd) {
 	backToNormal := m.closeSearchKeyInput()
 	if backToNormal && m.state.Navigation.View == model.ViewTree && m.treeView != nil {
-		m.treeView.ClearFilter()
+		return m.showWholeTree()
 	}
 	return m, nil
+}
+
+func (m *Model) showWholeTree() (tea.Model, tea.Cmd) {
+	m.treeView.ClearFilter()
+	m.treeNavFollowsTreeCursor()
+	return m, m.retargetOpenPane()
+}
+
+func (m *Model) filterTree(query string) {
+	m.treeView.SetFilter(query)
+	m.treeNavFollowsTreeCursor()
+}
+
+func (m *Model) treeNavFollowsTreeCursor() {
+	m.treeNav.SetItemCount(m.treeView.VisibleCount())
+	m.treeNav.SetCursor(m.treeView.SelectedIndex())
 }
 
 func (m *Model) enterSearchKey() (tea.Model, tea.Cmd) {
@@ -488,11 +504,7 @@ func (m *Model) applySearchKeyToTree(searchValue string) (tea.Model, tea.Cmd) {
 	m.inputComponents.BlurInputs()
 	m.state.Mode = model.ModeNormal
 	if m.treeView != nil {
-		m.treeView.SetFilter(searchValue)
-		if m.treeView.MatchCount() > 0 {
-			m.treeView.JumpToFirstMatch()
-			m.treeNav.SetCursor(m.treeView.SelectedIndex())
-		}
+		m.filterTree(searchValue)
 	}
 	return m, m.retargetOpenPane()
 }
@@ -520,7 +532,7 @@ func (m *Model) drillDownSearchKey(searchValue string) (tea.Model, tea.Cmd) {
 func (m *Model) typeIntoSearchKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	cmd := m.updateSearchKeyInput(msg)
 	if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
-		m.treeView.SetFilter(m.state.UI.SearchQuery)
+		m.filterTree(m.state.UI.SearchQuery)
 	} else {
 		m.clampSearchKeySelection()
 	}

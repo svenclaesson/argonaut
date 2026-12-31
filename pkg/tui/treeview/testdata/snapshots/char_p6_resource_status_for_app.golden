@@ -1,18 +1,10 @@
-== before: filter outofsync, next match ==
-size=100x30 selIdx=2 SelectedUID="alpha::job"
-filter="outofsync" matches=[0 2 10] currentMatch=1
+== before: filter outofsync ==
+size=100x30 selIdx=2 SelectedUID="demo::svc"
+filter="outofsync" matches=3
 sort=nil
 row 0: alpha::__app_root__ expanded=true
-row 1:   alpha::child expanded=true
-row 2:   alpha::job expanded=true
-row 3:     alpha::jpod expanded=true
-row 4: demo::__app_root__ expanded=true
-row 5:   demo::cm expanded=true
-row 6:   demo::dep expanded=true
-row 7:     demo::rs expanded=true
-row 8:       demo::pod1 expanded=true
-row 9:       demo::pod2 expanded=true
-row 10:   demo::svc expanded=true
+row 1:   alpha::job expanded=true
+row 2:   demo::svc expanded=true
 roots=[alpha::__app_root__ demo::__app_root__]
 nodesByApp[alpha]=[alpha::job alpha::jpod alpha::child alpha::__app_root__]
 nodesByApp[demo]=[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc demo::cm demo::__app_root__]
@@ -64,20 +56,13 @@ node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="" ns="
   parent=demo::__app_root__ children=[]
 
 == statuses for demo, no sort config ==
-size=100x30 selIdx=2 SelectedUID="alpha::job"
-filter="outofsync" matches=[0 2 6 7] currentMatch=0
+size=100x30 selIdx=2 SelectedUID="demo::dep"
+filter="outofsync" matches=4
 sort=nil
 row 0: alpha::__app_root__ expanded=true
-row 1:   alpha::child expanded=true
-row 2:   alpha::job expanded=true
-row 3:     alpha::jpod expanded=true
-row 4: demo::__app_root__ expanded=true
-row 5:   demo::cm expanded=true
-row 6:   demo::dep expanded=true
-row 7:     demo::rs expanded=true
-row 8:       demo::pod1 expanded=true
-row 9:       demo::pod2 expanded=true
-row 10:   demo::svc expanded=true
+row 1:   alpha::job expanded=true
+row 2:   demo::dep expanded=true
+row 3:     demo::rs expanded=true
 roots=[alpha::__app_root__ demo::__app_root__]
 nodesByApp[alpha]=[alpha::job alpha::jpod alpha::child alpha::__app_root__]
 nodesByApp[demo]=[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc demo::cm demo::__app_root__]

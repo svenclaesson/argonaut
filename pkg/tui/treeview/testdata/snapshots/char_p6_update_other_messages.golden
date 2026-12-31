@@ -1,6 +1,6 @@
 == selIdx set to 6 without syncing SelectedUID ==
 size=100x30 selIdx=6 SelectedUID="alpha::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -16,7 +16,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyPressMsg "x": self=true nilCmd=true ==
 size=100x30 selIdx=6 SelectedUID="demo::dep"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -32,7 +32,7 @@ row 10:   demo::svc expanded=true
 
 == selIdx set to 7 without syncing SelectedUID ==
 size=100x30 selIdx=7 SelectedUID="demo::dep"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -48,7 +48,7 @@ row 10:   demo::svc expanded=true
 
 == treeview.p6Other "{}": self=true nilCmd=true ==
 size=100x30 selIdx=7 SelectedUID="demo::dep"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -64,7 +64,7 @@ row 10:   demo::svc expanded=true
 
 == tea.WindowSizeMsg "{80 20}": self=true nilCmd=true ==
 size=80x20 selIdx=7 SelectedUID="demo::dep"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -80,7 +80,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyReleaseMsg "down": self=true nilCmd=true ==
 size=80x20 selIdx=8 SelectedUID="demo::pod1"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -96,7 +96,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyPressMsg "shift+down": self=true nilCmd=true ==
 size=80x20 selIdx=8 SelectedUID="demo::pod1"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true

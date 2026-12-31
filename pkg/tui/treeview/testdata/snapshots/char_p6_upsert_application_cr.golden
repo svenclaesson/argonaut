@@ -1,6 +1,6 @@
 == Application CR demo as a root with children ==
 size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: demo::__app_root__ expanded=true
 row 1:   demo::child expanded=true
@@ -44,7 +44,7 @@ node demo::rs: uid=demo::rs kind="ReplicaSet" name="web-6d4" group="" version=""
 
 == Application CR demo alone ==
 size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: demo::__app_root__ expanded=true
 roots=[demo::__app_root__]

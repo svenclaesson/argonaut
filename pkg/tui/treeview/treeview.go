@@ -40,9 +40,8 @@ type TreeView struct {
 
 	palette theme.Palette
 
-	filterQuery  string
-	matchIndices []int
-	currentMatch int
+	filterQuery        string
+	cursorBeforeFilter string
 
 	selectedUIDs map[string]bool
 
@@ -104,23 +103,6 @@ func (v *TreeView) sortNodeChildren(list []*treeNode) {
 	pkgsort.Sort(list, cfg)
 }
 
-type orderStateSnapshot struct {
-	selectedUID string
-	matchUIDs   []string
-	currentUID  string
-}
-
-func (v *TreeView) snapshotOrderState() orderStateSnapshot {
-	snapshot := orderStateSnapshot{selectedUID: v.orderStateSelectedUID()}
-	if len(v.matchIndices) > 0 {
-		snapshot.matchUIDs = v.orderStateMatchUIDs()
-		if v.currentMatch >= 0 && v.currentMatch < len(snapshot.matchUIDs) {
-			snapshot.currentUID = snapshot.matchUIDs[v.currentMatch]
-		}
-	}
-	return snapshot
-}
-
 func (v *TreeView) orderStateSelectedUID() string {
 	if v.selIdx >= 0 && v.selIdx < len(v.order) {
 		return v.order[v.selIdx].uid
@@ -132,27 +114,6 @@ func (v *TreeView) orderStateSelectedUID() string {
 		return v.SelectedUID
 	}
 	return ""
-}
-
-func (v *TreeView) orderStateMatchUIDs() []string {
-	matchUIDs := make([]string, 0, len(v.matchIndices))
-	for _, idx := range v.matchIndices {
-		if idx >= 0 && idx < len(v.order) {
-			matchUIDs = append(matchUIDs, v.order[idx].uid)
-		}
-	}
-	return matchUIDs
-}
-
-func (v *TreeView) restoreOrderState(snapshot orderStateSnapshot) {
-	uidToIndex := v.orderStateIndexByUID()
-	v.restoreOrderStateSelection(snapshot.selectedUID, uidToIndex)
-	if len(snapshot.matchUIDs) == 0 {
-		v.matchIndices = nil
-		v.currentMatch = 0
-		return
-	}
-	v.restoreOrderStateMatches(snapshot, uidToIndex)
 }
 
 func (v *TreeView) orderStateIndexByUID() map[string]int {
@@ -179,42 +140,10 @@ func (v *TreeView) restoreOrderStateSelection(selectedUID string, uidToIndex map
 	}
 }
 
-func (v *TreeView) restoreOrderStateMatches(snapshot orderStateSnapshot, uidToIndex map[string]int) {
-	matchIndices, currentMatchIndex := orderStateMatchIndices(snapshot, uidToIndex)
-	v.matchIndices = matchIndices
-	if len(v.matchIndices) == 0 {
-		v.currentMatch = 0
-		return
-	}
-	v.currentMatch = 0
-	if currentMatchIndex >= 0 {
-		v.currentMatch = currentMatchIndex
-	}
-	if v.currentMatch >= len(v.matchIndices) {
-		v.currentMatch = len(v.matchIndices) - 1
-	}
-}
-
-func orderStateMatchIndices(snapshot orderStateSnapshot, uidToIndex map[string]int) ([]int, int) {
-	matchIndices := make([]int, 0, len(snapshot.matchUIDs))
-	currentMatchIndex := -1
-	for _, uid := range snapshot.matchUIDs {
-		idx, ok := uidToIndex[uid]
-		if !ok {
-			continue
-		}
-		if uid == snapshot.currentUID {
-			currentMatchIndex = len(matchIndices)
-		}
-		matchIndices = append(matchIndices, idx)
-	}
-	return matchIndices, currentMatchIndex
-}
-
 func (v *TreeView) rebuildOrderPreservingState() {
-	snapshot := v.snapshotOrderState()
+	selectedUID := v.orderStateSelectedUID()
 	v.rebuildOrder()
-	v.restoreOrderState(snapshot)
+	v.restoreOrderStateSelection(selectedUID, v.orderStateIndexByUID())
 }
 
 func (v *TreeView) SetSort(config model.SortConfig) {
@@ -525,7 +454,9 @@ func (v *TreeView) sortUpsertRootsByAppName() {
 
 func (v *TreeView) SetResourceStatuses(appName string, resources []api.ResourceStatus) {
 	v.applyResourceStatuses(appName, newResourceStatusLookup(resources))
-	v.rebuildMatches()
+	if v.filterQuery != "" {
+		v.rebuildOrderPreservingState()
+	}
 	v.resortByResourceStatus(appName)
 }
 
@@ -590,6 +521,33 @@ func (v *TreeView) rebuildOrder() {
 }
 
 func (v *TreeView) walkShownRows(visit func(n *treeNode, path string)) {
+	if v.filterQuery != "" {
+		v.walkMatchingRows(visit)
+		return
+	}
+	v.walkUnfoldedRows(visit)
+}
+
+func (v *TreeView) walkMatchingRows(visit func(n *treeNode, path string)) {
+	words := strings.Fields(strings.ToLower(v.filterQuery))
+	visited := make(map[string]bool)
+	var walk func(n *treeNode, parentPath string)
+	walk = func(n *treeNode, parentPath string) {
+		path := parentPath + "/" + n.uid
+		if !visited[n.uid] && nodeMatchesEveryWord(n, words) {
+			visit(n, path)
+		}
+		visited[n.uid] = true
+		for _, c := range n.children {
+			walk(c, path)
+		}
+	}
+	for _, r := range v.roots {
+		walk(r, "")
+	}
+}
+
+func (v *TreeView) walkUnfoldedRows(visit func(n *treeNode, path string)) {
 	var walk func(n *treeNode, parentPath string)
 	walk = func(n *treeNode, parentPath string) {
 		path := parentPath + "/" + n.uid
@@ -622,14 +580,23 @@ func (v *TreeView) handleTreeKey(key string) {
 		v.treeKeyUp()
 	case "down", "j":
 		v.treeKeyDown()
-	case "left", "h":
-		v.treeKeyLeft()
-	case "right", "l":
-		v.treeKeyRight()
+	case "left", "h", "right", "l":
+		v.treeKeyFold(key)
 	}
 	if v.selIdx >= 0 && v.selIdx < len(v.order) {
 		v.SelectedUID = v.order[v.selIdx].uid
 	}
+}
+
+func (v *TreeView) treeKeyFold(key string) {
+	if v.filterQuery != "" {
+		return
+	}
+	if key == "left" || key == "h" {
+		v.treeKeyLeft()
+		return
+	}
+	v.treeKeyRight()
 }
 
 func (v *TreeView) treeKeyUp() {
@@ -690,11 +657,11 @@ func (v *TreeView) indexOf(n *treeNode) int {
 
 func (v *TreeView) Render() string {
 	if len(v.order) == 0 {
-		return "(no resources)"
+		return v.emptyTreeText()
 	}
 	var b strings.Builder
 	for i, n := range v.order {
-		if n.parent == nil && i > 0 {
+		if v.rowStartsNextApp(i) {
 			b.WriteString("\n")
 		}
 		b.WriteString(v.renderTreeRow(i, n))
@@ -705,18 +672,38 @@ func (v *TreeView) Render() string {
 	return b.String()
 }
 
+func (v *TreeView) emptyTreeText() string {
+	if v.filterQuery != "" {
+		return "(no matches)"
+	}
+	return "(no resources)"
+}
+
+func (v *TreeView) rowStartsNextApp(i int) bool {
+	return i > 0 && v.filterQuery == "" && v.order[i].parent == nil
+}
+
+func (v *TreeView) treeRowLead(n *treeNode) string {
+	if v.filterQuery != "" {
+		return ""
+	}
+	return treeRowPrefix(n) + v.treeRowDisclosure(n)
+}
+
+func (v *TreeView) showsAsFolded(n *treeNode) bool {
+	return v.filterQuery == "" && len(n.children) > 0 && !v.expanded[n.uid]
+}
+
 type treeRow struct {
 	node     *treeNode
 	lead     string
-	match    bool
 	selected bool
 	cursor   bool
 }
 
 func (v *TreeView) renderTreeRow(i int, n *treeNode) string {
-	row := treeRow{node: n, lead: treeRowPrefix(n) + v.treeRowDisclosure(n)}
+	row := treeRow{node: n, lead: v.treeRowLead(n)}
 	line := v.renderTreeRowPlain(row)
-	row.match = v.filterQuery != "" && v.isMatchIndex(i)
 	row.selected = v.selectedUIDs[n.uid]
 	row.cursor = i == v.selIdx
 	return v.highlightTreeRow(row, line)
@@ -767,7 +754,7 @@ func treeRowConnector(n *treeNode) string {
 }
 
 func (v *TreeView) treeRowDisclosure(n *treeNode) string {
-	if len(n.children) > 0 && !v.expanded[n.uid] {
+	if v.showsAsFolded(n) {
 		return "▸ "
 	}
 	return ""
@@ -778,7 +765,7 @@ func (v *TreeView) renderTreeRowPlain(row treeRow) string {
 	prefixStyled := lipgloss.NewStyle().Foreground(v.palette.Text).Render(row.lead)
 	label := v.renderLabel(n)
 	line := v.appendSyncSummary(prefixStyled+label, " ", n, nil)
-	if len(n.children) > 0 && !v.expanded[n.uid] {
+	if v.showsAsFolded(n) {
 		hidden := countDescendants(n)
 		if hidden > 0 {
 			hint := lipgloss.NewStyle().Foreground(v.palette.Dim).Render(fmt.Sprintf(" (+%d)", hidden))
@@ -841,9 +828,6 @@ func (v *TreeView) renderTreeRowNormal(row treeRow, line string) string {
 	if row.cursor || row.selected {
 		return v.renderTreeRowCursor(row)
 	}
-	if row.match {
-		return v.renderTreeRowMatch(row)
-	}
 	return line
 }
 
@@ -865,24 +849,7 @@ func (v *TreeView) treeRowCursorBG(row treeRow) color.Color {
 	if row.cursor && row.selected {
 		return v.palette.CursorSelectedBG
 	}
-	if row.match {
-		return v.palette.Info
-	}
 	return v.palette.SelectedBG
-}
-
-func (v *TreeView) renderTreeRowMatch(row treeRow) string {
-	n := row.node
-	name := treeRowDisplayName(n)
-	matchBG := v.palette.Warning
-	bgStyle := lipgloss.NewStyle().Background(matchBG)
-	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(matchBG).Render(row.lead)
-	ks := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(matchBG).Render(n.kind)
-	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(matchBG).Render("[" + name + "]")
-	st := v.renderStatusPartNeutralBG(n, matchBG)
-	sp := bgStyle.Render(" ")
-	line := v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, matchBG)
-	return padRightWithBG(line, v.innerWidth(), matchBG)
 }
 
 func (v *TreeView) View() tea.View {
@@ -982,7 +949,7 @@ func (v *TreeView) SelectedLineIndex() int {
 	}
 	extras := 0
 	for i := 1; i <= v.selIdx && i < len(v.order); i++ {
-		if v.order[i].parent == nil {
+		if v.rowStartsNextApp(i) {
 			extras++
 		}
 	}
@@ -990,16 +957,13 @@ func (v *TreeView) SelectedLineIndex() int {
 }
 
 func (v *TreeView) VisibleLineCount() int {
-	roots := 0
-	for _, n := range v.order {
-		if n.parent == nil {
-			roots++
+	gaps := 0
+	for i := range v.order {
+		if v.rowStartsNextApp(i) {
+			gaps++
 		}
 	}
-	if roots > 0 {
-		roots--
-	}
-	return len(v.order) + roots
+	return len(v.order) + gaps
 }
 
 func padRightWithBG(s string, width int, bg color.Color) string {
@@ -1138,14 +1102,51 @@ func countDescendants(n *treeNode) int {
 }
 
 func (v *TreeView) SetFilter(query string) {
-	v.filterQuery = strings.TrimSpace(query)
-	v.rebuildMatches()
+	query = strings.TrimSpace(query)
+	if query == "" {
+		v.ClearFilter()
+		return
+	}
+	cursorUID := v.filterCursorUID()
+	if v.filterQuery == "" {
+		v.cursorBeforeFilter = cursorUID
+	}
+	v.filterQuery = query
+	v.rebuildOrderWithCursorOn(cursorUID)
 }
 
 func (v *TreeView) ClearFilter() {
+	if v.filterQuery == "" {
+		return
+	}
+	cursorUID := v.filterCursorUID()
 	v.filterQuery = ""
-	v.matchIndices = nil
-	v.currentMatch = 0
+	v.cursorBeforeFilter = ""
+	v.unfoldAncestors(cursorUID)
+	v.rebuildOrderWithCursorOn(cursorUID)
+}
+
+func (v *TreeView) filterCursorUID() string {
+	if uid := v.orderStateSelectedUID(); uid != "" {
+		return uid
+	}
+	return v.cursorBeforeFilter
+}
+
+func (v *TreeView) rebuildOrderWithCursorOn(uid string) {
+	v.selIdx = 0
+	v.rebuildOrder()
+	v.restoreOrderStateSelection(uid, v.orderStateIndexByUID())
+}
+
+func (v *TreeView) unfoldAncestors(uid string) {
+	node, ok := v.nodesByUID[uid]
+	if !ok {
+		return
+	}
+	for anc := node.parent; anc != nil; anc = anc.parent {
+		v.expanded[anc.uid] = true
+	}
 }
 
 func (v *TreeView) GetFilter() string {
@@ -1153,96 +1154,20 @@ func (v *TreeView) GetFilter() string {
 }
 
 func (v *TreeView) MatchCount() int {
-	return len(v.matchIndices)
-}
-
-func (v *TreeView) CurrentMatchIndex() int {
-	if len(v.matchIndices) == 0 {
+	if v.filterQuery == "" {
 		return 0
 	}
-	return v.currentMatch + 1
+	return len(v.order)
 }
 
-func (v *TreeView) NextMatch() bool {
-	if len(v.matchIndices) == 0 {
-		return false
-	}
-	v.currentMatch = (v.currentMatch + 1) % len(v.matchIndices)
-	v.selIdx = v.matchIndices[v.currentMatch]
-	if v.selIdx >= 0 && v.selIdx < len(v.order) {
-		v.SelectedUID = v.order[v.selIdx].uid
-	}
-	return true
-}
-
-func (v *TreeView) PrevMatch() bool {
-	if len(v.matchIndices) == 0 {
-		return false
-	}
-	v.currentMatch--
-	if v.currentMatch < 0 {
-		v.currentMatch = len(v.matchIndices) - 1
-	}
-	v.selIdx = v.matchIndices[v.currentMatch]
-	if v.selIdx >= 0 && v.selIdx < len(v.order) {
-		v.SelectedUID = v.order[v.selIdx].uid
-	}
-	return true
-}
-
-func (v *TreeView) JumpToFirstMatch() bool {
-	if len(v.matchIndices) == 0 {
-		return false
-	}
-	v.currentMatch = 0
-	v.selIdx = v.matchIndices[0]
-	if v.selIdx >= 0 && v.selIdx < len(v.order) {
-		v.SelectedUID = v.order[v.selIdx].uid
-	}
-	return true
-}
-
-func (v *TreeView) rebuildMatches() {
-	v.matchIndices = nil
-	if v.filterQuery == "" {
-		v.currentMatch = 0
-		return
-	}
-	query := strings.ToLower(v.filterQuery)
-	for i, node := range v.order {
-		if v.nodeMatchesQuery(node, query) {
-			v.matchIndices = append(v.matchIndices, i)
+func nodeMatchesEveryWord(n *treeNode, words []string) bool {
+	fields := strings.ToLower(strings.Join([]string{n.kind, n.name, n.namespace, n.status, n.health}, "\n"))
+	for _, word := range words {
+		if !strings.Contains(fields, word) {
+			return false
 		}
 	}
-	v.currentMatch = 0
-}
-
-func (v *TreeView) nodeMatchesQuery(n *treeNode, query string) bool {
-	if strings.Contains(strings.ToLower(n.kind), query) {
-		return true
-	}
-	if strings.Contains(strings.ToLower(n.name), query) {
-		return true
-	}
-	if strings.Contains(strings.ToLower(n.namespace), query) {
-		return true
-	}
-	if strings.Contains(strings.ToLower(n.status), query) {
-		return true
-	}
-	if strings.Contains(strings.ToLower(n.health), query) {
-		return true
-	}
-	return false
-}
-
-func (v *TreeView) isMatchIndex(idx int) bool {
-	for _, mi := range v.matchIndices {
-		if mi == idx {
-			return true
-		}
-	}
-	return false
+	return true
 }
 
 func (v *TreeView) SelectedResource() (group, kind, namespace, name string, ok bool) {

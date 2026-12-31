@@ -460,8 +460,8 @@ func (m *Model) escapeViewLevel(curr model.View) (tea.Model, tea.Cmd, bool) {
 }
 
 func (m *Model) escapeTree() (tea.Model, tea.Cmd, bool) {
-	if m.treeView != nil {
-		m.treeView.ClearFilter()
+	if m.treeView != nil && m.treeView.GetFilter() != "" {
+		return keyHandled(m.showWholeTree())
 	}
 	if m.rollbackWatchApp != nil {
 		target := m.rollbackWatchApp
@@ -2060,10 +2060,6 @@ func (m *Model) handleTreeMoveKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 		return keyHandled(m.handleEscape())
 	case "/":
 		return keyHandled(m.handleEnterSearchMode())
-	case "n":
-		return keyHandled(m.nextTreeMatch())
-	case "N":
-		return keyHandled(m.prevTreeMatch())
 	case "enter":
 		return keyHandled(m.handleTreeEnter())
 	case "left", "h", "right", "l":
@@ -2129,22 +2125,6 @@ func (m *Model) leaveTreeForApps() (tea.Model, tea.Cmd) {
 		len(visibleItems),
 	)
 	return m, nil
-}
-
-func (m *Model) nextTreeMatch() (tea.Model, tea.Cmd) {
-	if m.treeView != nil && m.treeView.MatchCount() > 0 {
-		m.treeView.NextMatch()
-		m.treeNav.SetCursor(m.treeView.SelectedIndex())
-	}
-	return m, m.retargetOpenPane()
-}
-
-func (m *Model) prevTreeMatch() (tea.Model, tea.Cmd) {
-	if m.treeView != nil && m.treeView.MatchCount() > 0 {
-		m.treeView.PrevMatch()
-		m.treeNav.SetCursor(m.treeView.SelectedIndex())
-	}
-	return m, m.retargetOpenPane()
 }
 
 func (m *Model) handleTreeEnter() (tea.Model, tea.Cmd) {

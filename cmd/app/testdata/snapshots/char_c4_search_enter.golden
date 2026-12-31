@@ -21,7 +21,14 @@ tree: filter="" matches=0 selected=0 nav=0
 state:
   ~ state.Mode: "search" -> "normal"
   ~ inputComponents.searchInput: textinput.Model value="zzz" focused=true pos=3 -> textinput.Model value="zzz" focused=false pos=3
+  ~ treeView.SelectedUID: "web::__app_root__" -> ""
+  ~ treeView.order.len: 3 -> 0
+  - treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  - treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  - treeView.order[2] = &treeView.nodesByUID["web::__app_root__"].children[1]
   ~ treeView.filterQuery: "" -> "zzz"
+  ~ treeView.cursorBeforeFilter: "" -> "web::__app_root__"
+  ~ treeNav.itemCount: 3 -> 0
 cmd: nil
 search input: "zzz" focused=false
 tree: filter="zzz" matches=0 selected=0 nav=0
@@ -32,15 +39,16 @@ state:
   ~ state.Mode: "search" -> "normal"
   ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="svc" focused=false pos=3
   ~ treeView.SelectedUID: "web::__app_root__" -> "web::svc-uid"
-  ~ treeView.selIdx: 0 -> 2
+  ~ treeView.order.len: 3 -> 1
+  ~ treeView.order[0]: &treeView.nodesByUID["web::__app_root__"] -> &treeView.nodesByUID["web::__app_root__"].children[1]
+  - treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  - treeView.order[2] = &treeView.nodesByUID["web::__app_root__"].children[1]
   ~ treeView.filterQuery: "" -> "svc"
-  - treeView.matchIndices = nil
-  ~ treeNav.cursor: 0 -> 2
-  + treeView.matchIndices.len = 1
-  + treeView.matchIndices[0] = 2
+  ~ treeView.cursorBeforeFilter: "" -> "web::__app_root__"
+  ~ treeNav.itemCount: 3 -> 1
 cmd: nil
 search input: "svc" focused=false
-tree: filter="svc" matches=1 selected=2 nav=2
+tree: filter="svc" matches=1 selected=0 nav=0
 
 ### tree /
 == direct "enter"
@@ -64,14 +72,13 @@ search input: "svc" focused=false
 state:
   ~ state.Mode: "search" -> "normal"
   ~ inputComponents.searchInput: textinput.Model value="roll" focused=true pos=4 -> textinput.Model value="roll" focused=false pos=4
-  ~ treeView.SelectedUID: "web::__app_root__" -> "web::roll-uid"
-  ~ treeView.selIdx: 0 -> 1
+  ~ treeView.SelectedUID: "web::svc-uid" -> "web::roll-uid"
+  ~ treeView.order[0]: &treeView.nodesByUID["web::__app_root__"].children[1] -> &treeView.nodesByUID["web::__app_root__"].children[0]
   ~ treeView.filterQuery: "svc" -> "roll"
-  ~ treeView.matchIndices[0]: 2 -> 1
-  ~ treeNav.cursor: 0 -> 1
+  ~ treeNav.itemCount: 3 -> 1
 cmd: nil
 search input: "roll" focused=false
-tree: filter="roll" matches=1 selected=1 nav=1
+tree: filter="roll" matches=1 selected=0 nav=0
 
 ### apps-cursor /web
 == direct "enter"

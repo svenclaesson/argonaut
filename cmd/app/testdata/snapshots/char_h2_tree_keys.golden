@@ -90,16 +90,17 @@ cmd: ran
   1 Deployment api/api
   2 ConfigMap api/api-config
   3 Service api/api-svc
-  4 Application team-b/web
 == key "q"
 state:
   ~ state.Navigation.View: "tree" -> "apps"
   ~ state.Navigation.SelectedIdx: 7 -> 3
   ~ state.Events: &model.EventsState -> nil
+  ~ treeView.order.len: 4 -> 5
   ~ treeView.filterQuery: "api" -> ""
+  ~ treeView.cursorBeforeFilter: "api::__app_root__" -> ""
   ~ rollbackWatchApp: &model.TreeAppInfo -> nil
   + state.SavedNavigation = nil
-  + treeView.matchIndices = nil
+  + treeView.order[4] = &treeView.nodesByUID["api::__app_root__"].children[3]
 cmd: nil
 
 ### q without a tree, cursor in range
@@ -134,43 +135,25 @@ state:
   ~ inputComponents.searchInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="" focused=true pos=0
 cmd: nil
 
-### n and N walk the filter matches
+### n and N leave the cursor of a filtered tree
 > 0 Application /api
   1 Deployment api/api
   2 ConfigMap api/api-config
   3 Service api/api-svc
-  4 Application team-b/web
 == key "n"
-state:
-  ~ treeView.SelectedUID: "api::__app_root__" -> "api::dep-uid"
-  ~ treeView.selIdx: 0 -> 1
-  ~ treeView.currentMatch: 0 -> 1
+state: unchanged
 cmd: nil
 == key "n"
-state:
-  ~ treeView.SelectedUID: "api::dep-uid" -> "api::cm-uid"
-  ~ treeView.selIdx: 1 -> 2
-  ~ treeView.currentMatch: 1 -> 2
+state: unchanged
 cmd: nil
 == key "N"
-state:
-  ~ treeView.SelectedUID: "api::cm-uid" -> "api::dep-uid"
-  ~ treeView.selIdx: 2 -> 1
-  ~ treeView.currentMatch: 2 -> 1
+state: unchanged
 cmd: nil
 == key "N"
-state:
-  ~ treeView.SelectedUID: "api::dep-uid" -> "api::__app_root__"
-  ~ treeView.selIdx: 1 -> 0
-  ~ treeView.currentMatch: 1 -> 0
+state: unchanged
 cmd: nil
 
-### n and N without matches
-> 0 Application /api
-  1 Deployment api/api
-  2 ConfigMap api/api-config
-  3 Service api/api-svc
-  4 Application team-b/web
+### n and N in a filtered tree without rows
 == key "n"
 state: unchanged
 cmd: nil

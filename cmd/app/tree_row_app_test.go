@@ -59,8 +59,8 @@ func treeRowPlacesReachedBySearch() []treeRowPlace {
 	for _, loadOrder := range [][]string{{"argocd/api", "team-b/web"}, {"team-b/web", "argocd/api"}} {
 		places = append(places,
 			treeRowPlace{loadOrder, "/ w e b enter", "Application web", "team-b/web"},
-			treeRowPlace{loadOrder, treeRowSearchForAppRows + " n", "Application web", "team-b/web"},
-			treeRowPlace{loadOrder, treeRowSearchForAppRows + " n N", "Application api", "argocd/api"},
+			treeRowPlace{loadOrder, treeRowSearchForAppRows + " j", "Application web", "team-b/web"},
+			treeRowPlace{loadOrder, treeRowSearchForAppRows + " j k", "Application api", "argocd/api"},
 		)
 	}
 	return places

@@ -61,11 +61,17 @@ state:
   ~ state.Mode: "search" -> "normal"
   ~ state.UI.SearchQuery: "stale" -> ""
   ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.order.len: 1 -> 3
+  ~ treeView.order[0]: &treeView.nodesByUID["web::__app_root__"].children[1] -> &treeView.nodesByUID["web::__app_root__"]
+  ~ treeView.selIdx: 0 -> 2
   ~ treeView.filterQuery: "svc" -> ""
-  + treeView.matchIndices = nil
+  ~ treeView.cursorBeforeFilter: "web::__app_root__" -> ""
+  ~ treeNav.cursor: 0 -> 2
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.order[2] = &treeView.nodesByUID["web::__app_root__"].children[1]
 cmd: nil
 search input: "" focused=false
-tree: filter="" matches=0 selected=0 nav=0
+tree: filter="" matches=0 selected=2 nav=2
 
 ### tree-filtered-diff /svc
 == direct "esc"

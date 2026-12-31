@@ -51,11 +51,12 @@ tree: filter="" matches=0 selected=0 nav=0
 state:
   ~ state.UI.SearchQuery: "stale" -> "s"
   ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="s" focused=true pos=1
+  ~ treeView.order.len: 3 -> 2
+  ~ treeView.order[1]: &treeView.nodesByUID["web::__app_root__"].children[0] -> &treeView.nodesByUID["web::__app_root__"].children[1]
+  - treeView.order[2] = &treeView.nodesByUID["web::__app_root__"].children[1]
   ~ treeView.filterQuery: "" -> "s"
-  - treeView.matchIndices = nil
-  + treeView.matchIndices.len = 2
-  + treeView.matchIndices[0] = 0
-  + treeView.matchIndices[1] = 2
+  ~ treeView.cursorBeforeFilter: "" -> "web::__app_root__"
+  ~ treeNav.itemCount: 3 -> 2
 cmd: set
 search input: "s" focused=true
 tree: filter="s" matches=2 selected=0 nav=0
@@ -65,10 +66,14 @@ tree: filter="s" matches=2 selected=0 nav=0
 state:
   ~ state.UI.SearchQuery: "stale" -> "svc"
   ~ inputComponents.searchInput: textinput.Model value="sv" focused=true pos=2 -> textinput.Model value="svc" focused=true pos=3
+  ~ treeView.SelectedUID: "web::__app_root__" -> "web::svc-uid"
+  ~ treeView.order.len: 3 -> 1
+  ~ treeView.order[0]: &treeView.nodesByUID["web::__app_root__"] -> &treeView.nodesByUID["web::__app_root__"].children[1]
+  - treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  - treeView.order[2] = &treeView.nodesByUID["web::__app_root__"].children[1]
   ~ treeView.filterQuery: "" -> "svc"
-  - treeView.matchIndices = nil
-  + treeView.matchIndices.len = 1
-  + treeView.matchIndices[0] = 2
+  ~ treeView.cursorBeforeFilter: "" -> "web::__app_root__"
+  ~ treeNav.itemCount: 3 -> 1
 cmd: set
 search input: "svc" focused=true
 tree: filter="svc" matches=1 selected=0 nav=0
@@ -78,7 +83,14 @@ tree: filter="svc" matches=1 selected=0 nav=0
 state:
   ~ state.UI.SearchQuery: "stale" -> "z"
   ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="z" focused=true pos=1
+  ~ treeView.SelectedUID: "web::__app_root__" -> ""
+  ~ treeView.order.len: 3 -> 0
+  - treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  - treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  - treeView.order[2] = &treeView.nodesByUID["web::__app_root__"].children[1]
   ~ treeView.filterQuery: "" -> "z"
+  ~ treeView.cursorBeforeFilter: "" -> "web::__app_root__"
+  ~ treeNav.itemCount: 3 -> 0
 cmd: set
 search input: "z" focused=true
 tree: filter="z" matches=0 selected=0 nav=0
@@ -89,11 +101,7 @@ state:
   ~ state.UI.SearchQuery: "stale" -> "w"
   ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="w" focused=true pos=1
   ~ treeView.filterQuery: "" -> "w"
-  - treeView.matchIndices = nil
-  + treeView.matchIndices.len = 3
-  + treeView.matchIndices[0] = 0
-  + treeView.matchIndices[1] = 1
-  + treeView.matchIndices[2] = 2
+  ~ treeView.cursorBeforeFilter: "" -> "web::__app_root__"
 cmd: set
 search input: "w" focused=true
 tree: filter="w" matches=3 selected=0 nav=0

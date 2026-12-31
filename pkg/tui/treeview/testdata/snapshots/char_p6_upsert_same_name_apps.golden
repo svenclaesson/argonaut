@@ -1,6 +1,6 @@
 == web of team-a ==
 size=100x30 selIdx=0 SelectedUID="web::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: web::__app_root__ expanded=true
 row 1:   web::team-a-dep expanded=true
@@ -23,7 +23,7 @@ node web::team-a-svc: uid=web::team-a-svc kind="Service" name="web-team-a" group
 
 == web of team-b upserted after it ==
 size=100x30 selIdx=0 SelectedUID="web::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: web::__app_root__ expanded=true
 row 1:   web::team-b-dep expanded=true

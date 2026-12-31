@@ -1,34 +1,22 @@
 == before: sort by health, svc made Degraded without a re-sort ==
-size=100x30 selIdx=7 SelectedUID="demo::rs"
-filter="web" matches=[6 7 9 8 10] currentMatch=1
+size=100x30 selIdx=4 SelectedUID="demo::svc"
+filter="web" matches=5
 sort=health/asc
-row 0: alpha::__app_root__ expanded=true
-row 1:   alpha::job expanded=true
-row 2:     alpha::jpod expanded=true
-row 3:   alpha::child expanded=true
-row 4: demo::__app_root__ expanded=true
-row 5:   demo::cm expanded=true
-row 6:   demo::dep expanded=true
-row 7:     demo::rs expanded=true
-row 8:       demo::pod2 expanded=true
-row 9:       demo::pod1 expanded=true
-row 10:   demo::svc expanded=true
+row 0:   demo::dep expanded=true
+row 1:     demo::rs expanded=true
+row 2:       demo::pod2 expanded=true
+row 3:       demo::pod1 expanded=true
+row 4:   demo::svc expanded=true
 
 == statuses for an app not in the view ==
-size=100x30 selIdx=7 SelectedUID="demo::rs"
-filter="web" matches=[6 7 8 9 10] currentMatch=0
+size=100x30 selIdx=4 SelectedUID="demo::svc"
+filter="web" matches=5
 sort=health/asc
-row 0: alpha::__app_root__ expanded=true
-row 1:   alpha::job expanded=true
-row 2:     alpha::jpod expanded=true
-row 3:   alpha::child expanded=true
-row 4: demo::__app_root__ expanded=true
-row 5:   demo::cm expanded=true
-row 6:   demo::dep expanded=true
-row 7:     demo::rs expanded=true
-row 8:       demo::pod2 expanded=true
-row 9:       demo::pod1 expanded=true
-row 10:   demo::svc expanded=true
+row 0:   demo::dep expanded=true
+row 1:     demo::rs expanded=true
+row 2:       demo::pod2 expanded=true
+row 3:       demo::pod1 expanded=true
+row 4:   demo::svc expanded=true
 roots=[alpha::__app_root__ demo::__app_root__]
 nodesByApp[alpha]=[alpha::job alpha::jpod alpha::child alpha::__app_root__]
 nodesByApp[demo]=[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc demo::cm demo::__app_root__]
@@ -80,18 +68,12 @@ node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="" ns="
   parent=demo::__app_root__ children=[]
 
 == no statuses for demo ==
-size=100x30 selIdx=8 SelectedUID="demo::rs"
-filter="web" matches=[7 8 9 10 5] currentMatch=0
+size=100x30 selIdx=0 SelectedUID="demo::svc"
+filter="web" matches=5
 sort=health/asc
-row 0: alpha::__app_root__ expanded=true
-row 1:   alpha::job expanded=true
-row 2:     alpha::jpod expanded=true
-row 3:   alpha::child expanded=true
-row 4: demo::__app_root__ expanded=true
-row 5:   demo::svc expanded=true
-row 6:   demo::cm expanded=true
-row 7:   demo::dep expanded=true
-row 8:     demo::rs expanded=true
-row 9:       demo::pod2 expanded=true
-row 10:       demo::pod1 expanded=true
+row 0:   demo::svc expanded=true
+row 1:   demo::dep expanded=true
+row 2:     demo::rs expanded=true
+row 3:       demo::pod2 expanded=true
+row 4:       demo::pod1 expanded=true
 

@@ -278,7 +278,7 @@ func helpAppsViewSection() helpSection {
 func helpTreeViewSection() helpSection {
 	k, c := helpKeycap, helpMono
 	return helpSection{title: "TREE VIEW", rows: [][]string{
-		{c("/") + " filter", c("n") + "/" + c("N") + " next/prev match", k("d") + " diff", c("K") + " open in k9s"},
+		{c("/") + " filter", k("Esc") + " clear filter", k("d") + " diff", c("K") + " open in k9s"},
 		{k("Space") + " select", k("s") + " sync", k("a") + " actions (Rollouts)", k("Ctrl+D") + " delete"},
 		{k("e") + " toggle events", k("t") + " terminate", k("u") + "/" + k("i") + " or " + k("⇧↓") + "/" + k("⇧↑") + " scroll events"},
 		{k("Ctrl+S") + " sync policy", k("c") + " confirm prune"},

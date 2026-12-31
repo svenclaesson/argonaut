@@ -1,6 +1,6 @@
 == selIdx -1 on a non-empty tree ==
 size=100x30 selIdx=-1 SelectedUID="alpha::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -16,7 +16,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyPressMsg "left": self=true nilCmd=true ==
 size=100x30 selIdx=-1 SelectedUID="alpha::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -32,7 +32,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyPressMsg "right": self=true nilCmd=true ==
 size=100x30 selIdx=-1 SelectedUID="alpha::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -48,7 +48,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyPressMsg "x": self=true nilCmd=true ==
 size=100x30 selIdx=-1 SelectedUID="alpha::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -64,7 +64,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyPressMsg "up": self=true nilCmd=true ==
 size=100x30 selIdx=-1 SelectedUID="alpha::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true
@@ -80,7 +80,7 @@ row 10:   demo::svc expanded=true
 
 == tea.KeyPressMsg "down": self=true nilCmd=true ==
 size=100x30 selIdx=0 SelectedUID="alpha::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::child expanded=true

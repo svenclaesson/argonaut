@@ -109,8 +109,8 @@ func treeRowRequirePaneLoads(t *testing.T, m *Model, retarget tea.Cmd) {
 func TestTreeEventsPane_LoadsTheRowThatASearchJumpsTo(t *testing.T) {
 	jumps := map[string]struct{ before, key string }{
 		"enter": {"/ w e b", "enter"},
-		"n":     {treeRowSearchForAppRows, "n"},
-		"N":     {treeRowSearchForAppRows, "N"},
+		"j":     {treeRowSearchForAppRows, "j"},
+		"G":     {treeRowSearchForAppRows, "G"},
 	}
 	for name, jump := range jumps {
 		t.Run(name, func(t *testing.T) {

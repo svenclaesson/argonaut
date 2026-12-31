@@ -1,6 +1,6 @@
 == alpha added before demo ==
 size=100x30 selIdx=5 SelectedUID="demo::cm"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::job expanded=true
@@ -60,7 +60,7 @@ node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="v1" ns
 
 == zeta added with an empty tree and no meta ==
 size=100x30 selIdx=5 SelectedUID="demo::cm"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::job expanded=true
@@ -127,7 +127,7 @@ node zeta::__app_root__: uid=zeta::__app_root__ kind="Application" name="zeta" g
 
 == demo replaced between alpha and zeta ==
 size=100x30 selIdx=4 SelectedUID="demo::dep"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true
 row 1:   alpha::job expanded=true

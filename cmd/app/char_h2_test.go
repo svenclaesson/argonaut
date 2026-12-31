@@ -393,7 +393,7 @@ var h2EscCases = []h2EscCase{
 		m.state.Navigation.View = model.ViewTree
 		m.treeView = nil
 	}, false},
-	{"tree view back to apps, filter restored", func(m *Model) {
+	{"tree view with a filter clears it and stays in the tree", func(m *Model) {
 		m.treeView.SetFilter("api")
 		m.state.SavedNavigation = []model.NavigationState{{View: model.ViewApps, SelectedIdx: 2,
 			SavedSearchQuery: "we", SavedActiveFilter: "web"}}
@@ -553,8 +553,8 @@ var h2TreeKeyCases = []h2KeyCase{
 	}, []string{"q"}, nil, nil},
 	{"esc goes back to the apps view", h2Pane(0), []string{"esc"}, nil, nil},
 	{"/ opens the search", nil, []string{"/"}, nil, nil},
-	{"n and N walk the filter matches", func(m *Model) { m.treeView.SetFilter("api") }, []string{"n", "n", "N", "N"}, nil, nil},
-	{"n and N without matches", func(m *Model) { m.treeView.SetFilter("zzz") }, []string{"n", "N"}, nil, nil},
+	{"n and N leave the cursor of a filtered tree", func(m *Model) { m.treeView.SetFilter("api") }, []string{"n", "n", "N", "N"}, nil, nil},
+	{"n and N in a filtered tree without rows", func(m *Model) { m.treeView.SetFilter("zzz") }, []string{"n", "N"}, nil, nil},
 	{"n and N without a tree", h2NoTree, []string{"n", "N"}, nil, nil},
 	{"enter without a tree", h2NoTree, []string{"enter"}, nil, nil},
 	{"enter on the child Application opens web in team-b", h2Cursor(4), []string{"enter"}, nil, map[string]bool{"enter": true}},

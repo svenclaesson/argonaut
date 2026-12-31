@@ -67,13 +67,6 @@ func p6UIDs(nodes []*treeNode) string {
 	return "[" + strings.Join(parts, " ") + "]"
 }
 
-func p6Ints(xs []int) string {
-	if xs == nil {
-		return "nil"
-	}
-	return fmt.Sprint(xs)
-}
-
 func p6Time(at time.Time) string {
 	if at.IsZero() {
 		return "zero"
@@ -91,7 +84,7 @@ func p6Sort(v *TreeView) string {
 func p6State(v *TreeView) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "size=%dx%d selIdx=%d SelectedUID=%q\n", v.width, v.height, v.selIdx, v.SelectedUID)
-	fmt.Fprintf(&b, "filter=%q matches=%s currentMatch=%d\n", v.filterQuery, p6Ints(v.matchIndices), v.currentMatch)
+	fmt.Fprintf(&b, "filter=%q matches=%d\n", v.filterQuery, v.MatchCount())
 	b.WriteString(p6Sort(v))
 	for i, n := range v.order {
 		fmt.Fprintf(&b, "row %d: %s%s expanded=%v\n", i, strings.Repeat("  ", p6Depth(n)), n.uid, v.expanded[n.uid])
@@ -348,14 +341,14 @@ func TestChar_P6_UpsertSameNameApps(t *testing.T) {
 	p6Golden(t, "upsert_same_name_apps", l.b.String())
 }
 
-func (l *p6Log) snapshot() orderStateSnapshot {
-	snap := l.v.snapshotOrderState()
-	fmt.Fprintf(&l.b, "snapshot=%+v\n", snap)
+func (l *p6Log) snapshot() string {
+	snap := l.v.orderStateSelectedUID()
+	fmt.Fprintf(&l.b, "snapshot=%q\n", snap)
 	return snap
 }
 
-func (l *p6Log) restored(label string, snap orderStateSnapshot) {
-	l.v.restoreOrderState(snap)
+func (l *p6Log) restored(label string, snap string) {
+	l.v.restoreOrderStateSelection(snap, l.v.orderStateIndexByUID())
 	l.state(label)
 }
 
@@ -368,15 +361,14 @@ func (l *p6Log) upsertKeeping(label, app string, tree *api.ResourceTree) {
 
 func p6FilteredTwoApps(t *testing.T, query string, cursor string) *p6Log {
 	l := &p6Log{v: p5TwoApps(100, 30)}
-	l.v.SetFilter(query)
 	l.v.SetSelectedIndex(p5Index(t, l.v, cursor))
+	l.v.SetFilter(query)
 	return l
 }
 
 func TestChar_P6_OrderStateThroughSort(t *testing.T) {
 	l := p6FilteredTwoApps(t, "web", "demo::svc")
-	l.v.currentMatch = 2
-	l.state("start: filter web, current match 2, cursor on svc")
+	l.state("start: filter web, cursor on svc")
 	for _, field := range []model.SortField{model.SortFieldHealth, model.SortFieldSync, model.SortFieldName} {
 		for _, dir := range []model.SortDirection{model.SortAsc, model.SortDesc} {
 			l.snapshot()
@@ -406,25 +398,23 @@ func p6DemoTreeWithout(uids ...string) *api.ResourceTree {
 
 type p6Upsert struct {
 	query, cursor string
-	current       int
 	label, app    string
 	tree          *api.ResourceTree
 }
 
 func p6UpsertKeepingLog(t *testing.T, c p6Upsert) string {
 	l := p6FilteredTwoApps(t, c.query, c.cursor)
-	l.v.currentMatch = c.current
 	l.upsertKeeping(c.label, c.app, c.tree)
 	return l.b.String()
 }
 
 func TestChar_P6_OrderStateThroughUpsert(t *testing.T) {
 	cases := []p6Upsert{
-		{"web", "demo::svc", 4, "selected moves, all matches and the current one survive", "demo", p6DemoTreeWith(p5Res{uid: "aaa", kind: "ConfigMap", name: "aaa"})},
-		{"web", "demo::pod2", 3, "selected and current match gone, some matches survive", "demo", p6DemoTreeWithout("pod1", "pod2")},
-		{"web", "demo::rs", 1, "no match survives", "demo", p6DemoTreeWithout("dep", "rs", "pod1", "pod2", "svc")},
-		{"zzz", "alpha::jpod", 3, "no matches before", "alpha", p5Tree(p5Res{uid: "job", kind: "Job", name: "migrate"})},
-		{"web", "demo::svc", 4, "other app emptied, selection and matches move up", "alpha", p5Tree()},
+		{"web", "demo::svc", "selected moves, all matches survive", "demo", p6DemoTreeWith(p5Res{uid: "aaa", kind: "ConfigMap", name: "aaa"})},
+		{"web", "demo::pod2", "selected gone, some matches survive", "demo", p6DemoTreeWithout("pod1", "pod2")},
+		{"web", "demo::rs", "no match survives", "demo", p6DemoTreeWithout("dep", "rs", "pod1", "pod2", "svc")},
+		{"zzz", "alpha::jpod", "no matches before", "alpha", p5Tree(p5Res{uid: "job", kind: "Job", name: "migrate"})},
+		{"web", "demo::svc", "other app emptied, selection and matches move up", "alpha", p5Tree()},
 	}
 	var b strings.Builder
 	for _, c := range cases {
@@ -447,17 +437,12 @@ func p6OrderStateOddLog(t *testing.T) string {
 	l.restored("selIdx -1, no SelectedUID", l.snapshot())
 	l.v.selIdx, l.v.SelectedUID = -1, "demo::dep"
 	l.restored("selIdx -1, SelectedUID dep", l.snapshot())
-	l.v.matchIndices = append(l.v.matchIndices, 99, -1)
-	l.v.currentMatch = 99
-	l.restored("match index and current match out of range", l.snapshot())
-	l.v.matchIndices, l.v.currentMatch = []int{10, 6}, 1
-	l.restored("matches out of order", l.snapshot())
 	return l.b.String() + p6OrderStateEmptyLog()
 }
 
 func p6OrderStateEmptyLog() string {
 	l := &p6Log{v: p5NewView(100, 30)}
-	l.v.SelectedUID, l.v.selIdx, l.v.currentMatch = "stale", 5, 2
+	l.v.SelectedUID, l.v.selIdx = "stale", 5
 	l.restored("empty view", l.snapshot())
 	return l.b.String()
 }
@@ -479,8 +464,7 @@ func p6Statuses() []api.ResourceStatus {
 
 func TestChar_P6_ResourceStatusForApp(t *testing.T) {
 	l := p6FilteredTwoApps(t, "outofsync", "demo::svc")
-	l.v.NextMatch()
-	l.dump("before: filter outofsync, next match")
+	l.dump("before: filter outofsync")
 	l.v.SetResourceStatuses("demo", p6Statuses())
 	l.dump("statuses for demo, no sort config")
 	p6Golden(t, "resource_status_for_app", l.b.String())
@@ -500,7 +484,6 @@ func TestChar_P6_ResourceStatusGroup(t *testing.T) {
 func TestChar_P6_ResourceStatusUnknownApp(t *testing.T) {
 	l := p6FilteredTwoApps(t, "web", "demo::svc")
 	l.v.SetSort(model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortAsc})
-	l.v.NextMatch()
 	l.v.nodesByUID["demo::svc"].health = "Degraded"
 	l.state("before: sort by health, svc made Degraded without a re-sort")
 	l.v.SetResourceStatuses("ghost", p6Statuses())
@@ -513,13 +496,10 @@ func TestChar_P6_ResourceStatusUnknownApp(t *testing.T) {
 func TestChar_P6_ResourceStatusResort(t *testing.T) {
 	l := p6FilteredTwoApps(t, "web", "demo::cm")
 	l.v.SetSort(model.SortConfig{Field: model.SortFieldSync, Direction: model.SortAsc})
-	l.v.NextMatch()
-	l.v.SetSelectedIndex(p5Index(t, l.v, "demo::cm"))
-	l.state("before: sort by sync, next match, cursor on cm")
+	l.state("before: sort by sync, cursor on the first match")
 	l.v.SetResourceStatuses("demo", p6Statuses())
 	l.state("statuses for demo under sort by sync")
 	l.v.SetSort(model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortDesc})
-	l.v.NextMatch()
 	l.v.SetResourceStatuses("demo", []api.ResourceStatus{{Kind: "Pod", Name: "web-6d4-b", Namespace: "prod", Health: p6Health("Degraded", "")}})
 	l.state("pod2 Degraded under sort by health desc")
 	l.v.SetSort(model.SortConfig{Field: model.SortFieldName, Direction: model.SortAsc})

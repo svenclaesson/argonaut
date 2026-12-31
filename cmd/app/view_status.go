@@ -165,12 +165,10 @@ func (m *Model) appSetScopeText() string {
 }
 
 func (m *Model) treeFilterText() string {
-	matchCount := m.treeView.MatchCount()
-	currentMatch := m.treeView.CurrentMatchIndex()
-	if matchCount > 0 {
-		return fmt.Sprintf("<%s> [%d/%d matches]", m.state.Navigation.View, currentMatch, matchCount)
+	if matchCount := m.treeView.MatchCount(); matchCount > 0 {
+		return fmt.Sprintf("<%s:%s> [%d matches]", m.state.Navigation.View, m.treeView.GetFilter(), matchCount)
 	}
-	return fmt.Sprintf("<%s> [no matches]", m.state.Navigation.View)
+	return fmt.Sprintf("<%s:%s> [no matches]", m.state.Navigation.View, m.treeView.GetFilter())
 }
 
 func (m *Model) statusPosition() string {

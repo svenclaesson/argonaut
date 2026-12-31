@@ -1,6 +1,6 @@
 == statuses matched by group, kind, namespace and name ==
 size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: demo::__app_root__ expanded=true
 row 1:   demo::role expanded=true

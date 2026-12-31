@@ -1,12 +1,12 @@
 == empty view ==
 size=100x30 selIdx=0 SelectedUID=""
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 roots=[]
 
 == first tree of demo ==
 size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
-filter="" matches=nil currentMatch=0
+filter="" matches=0
 sort=nil
 row 0: demo::__app_root__ expanded=true
 row 1:   demo::role expanded=true
